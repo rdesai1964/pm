@@ -1,0 +1,55 @@
+syntax = "proto3";
+
+package objectstore;
+
+service ObjectService {
+  rpc CreateObject (CreateObjectRequest) returns (ObjectMetadata);
+  rpc ReadObject (ObjectLocator) returns (ReadObjectResponse);
+  rpc UpdateObject (UpdateObjectRequest) returns (ObjectMetadata);
+  rpc DeleteObject (ObjectLocator) returns (DeleteObjectResponse);
+  rpc ListObjects (ListObjectsRequest) returns (ListObjectsResponse);
+  rpc StatObject (ObjectLocator) returns (ObjectMetadata);
+}
+
+message CreateObjectRequest {
+  string bucket = 1;
+  string object = 2;
+  string objectsize = 3;
+}
+
+message UpdateObjectRequest {
+  string bucket = 1;
+  string object = 2;
+  string objectsize = 3;
+}
+
+message ObjectLocator {
+  string bucket = 1;
+  string object = 2;
+}
+
+message ListObjectsRequest {
+  string bucket = 1;
+}
+
+message ObjectMetadata {
+  string bucket = 1;
+  string object = 2;
+  int64 objectsize = 3;
+  string path = 4;
+}
+
+message ReadObjectResponse {
+  ObjectMetadata metadata = 1;
+  bytes content = 2;
+}
+
+message ListObjectsResponse {
+  repeated ObjectMetadata objects = 1;
+}
+
+message DeleteObjectResponse {
+  string bucket = 1;
+  string object = 2;
+  bool deleted = 3;
+}
