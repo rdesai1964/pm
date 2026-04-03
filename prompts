@@ -1,0 +1,47 @@
+go to ~/pm
+
+Build a grpc server that supports CRUDLS of objects. Create takea 3 parameters - bucket, object, objectsize. It creates the file "object" in the directory "bucket" in a directory "backend".
+
+What language are you writing in?
+
+Can you write it in rust?
+
+can you install the rust tool chain
+
+objectsize is the data to be written to the "objectname" file in JSON format.
+
+Is the grpc server multi-threaded?
+
+how many threads?
+
+Maintain the latency for each  operation. A "current average" and a "long-term average". Use per-thread structures so that there is no synchronization on per-request basis. Use a separate thread to aggregate the per-thread counters every minute into a global "current average". Use 1 minute for current and 5 minutes for long-term.
+
+The metrics will not be quwried. Do not change the API yet.
+
+Create a github repo and check it in.
+
+Use rdesai19 as the userid
+
+continue
+
+try again - i killed the browser
+
+I am not seeing the browser request
+
+done
+
+rdesai1964 is fine
+
+Create a multi-threaded grpc client called loadgen. The client takes a JSON file as input and periorically re-reads the file. The JSON file has an array of api-calls. Each api-call has 2 control fields (thinktime, percentage. All percentage adds to 100) and 4 data fields - operation, bucket-selector, object-selector, size-selector. Operation can be one of CRUDLS. The program reads the JSON input file and invokes a thread-local function loadgen-one-call, passing a copy of the input structure. The thread local function selects the api-call to use by rolling a dice and matching the probability in the api-call. After the API-call it waits for thinktime ms before rolling the dice again. After 1000 operations, each thread reads the global JSON file again.
+
+Client takes a second input file called universe.json. The universe has a list of buckets and a priority. The universe also describes the structure of the buckets. All buckets have the same structure. The bucket namespace is broken up into keyranges (kr1, kr2, ...). Each keyrange is broken into opranges (get, put, delete, error). There is one oprange for read, one for delete, one for put and one for error. The universe has constants that define how many keyranges are intended and how many are populated and for each oprange, how many objects are populated. Object names are formed by kr<kr number>.<OP>.<obje number>.
+
+universe is not reread. Bucket-selector selects randomly from the buckets in the universe with uniform distribution. Priority is not used. Keyrange-selector takes the values (One, Any, "literal"). For keyrange - One => each thread picks the same keyrange everytime but different threads will pick different keyranges. No coordination - just randomness. It is okay if two threads end up picking the same keyrange. Any means each thread picks a different keyrange every time - randomly.
+
+Do not change API. The keyrange selector and bucket selector come from the loadgen input file to the client. the client composes the whole object name and sends it to the server
+
+correct.
+
+Can you print out all the prompts I gave?
+
+Can you write it to a  local file "prompts". Check that in too.
