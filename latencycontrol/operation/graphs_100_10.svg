@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560">
+  <style>
+    text { font-family: Georgia, "Times New Roman", serif; fill: #1d1d1b; }
+    .title { font-size: 24px; font-weight: 700; }
+    .subtitle { font-size: 14px; fill: #4d4d49; }
+    .axis { stroke: #2f3e46; stroke-width: 2; }
+    .grid { stroke: #d8d8d2; stroke-width: 1; }
+    .point-a { fill: #d95f02; opacity: 0.9; }
+    .point-b { fill: #1b6ca8; opacity: 0.9; }
+    .line-a { stroke: #d95f02; stroke-width: 2.5; fill: none; }
+    .line-b { stroke: #1b6ca8; stroke-width: 2.5; fill: none; }
+    .label { font-size: 13px; }
+    .tick { font-size: 12px; fill: #4d4d49; }
+    .note { font-size: 12px; fill: #5a5a55; }
+  </style>
+
+  <rect width="1200" height="560" fill="#f8f4ec"/>
+  <text x="50" y="42" class="title">Threadcount Sweep: loopcount=100, thinktime=10 ms</text>
+  <text x="50" y="66" class="subtitle">Steady-state points derived from the completed run, excluding zero-iops cooldown intervals.</text>
+
+  <g transform="translate(50,100)">
+    <rect x="0" y="0" width="500" height="380" rx="18" fill="#fffdf8" stroke="#e2ddcf"/>
+    <text x="22" y="30" class="label">IOPS vs Latency</text>
+
+    <line x1="70" y1="330" x2="460" y2="330" class="axis"/>
+    <line x1="70" y1="40" x2="70" y2="330" class="axis"/>
+
+    <line x1="70" y1="330" x2="460" y2="330" class="grid"/>
+    <line x1="70" y1="272" x2="460" y2="272" class="grid"/>
+    <line x1="70" y1="214" x2="460" y2="214" class="grid"/>
+    <line x1="70" y1="156" x2="460" y2="156" class="grid"/>
+    <line x1="70" y1="98" x2="460" y2="98" class="grid"/>
+    <line x1="70" y1="40" x2="460" y2="40" class="grid"/>
+
+    <line x1="70" y1="330" x2="70" y2="40" class="grid"/>
+    <line x1="148" y1="330" x2="148" y2="40" class="grid"/>
+    <line x1="226" y1="330" x2="226" y2="40" class="grid"/>
+    <line x1="304" y1="330" x2="304" y2="40" class="grid"/>
+    <line x1="382" y1="330" x2="382" y2="40" class="grid"/>
+    <line x1="460" y1="330" x2="460" y2="40" class="grid"/>
+
+    <text x="58" y="334" class="tick">28</text>
+    <text x="58" y="276" class="tick">30</text>
+    <text x="58" y="218" class="tick">32</text>
+    <text x="58" y="160" class="tick">34</text>
+    <text x="58" y="102" class="tick">36</text>
+    <text x="58" y="44" class="tick">38</text>
+
+    <text x="62" y="350" class="tick">0</text>
+    <text x="131" y="350" class="tick">2k</text>
+    <text x="209" y="350" class="tick">4k</text>
+    <text x="287" y="350" class="tick">6k</text>
+    <text x="365" y="350" class="tick">8k</text>
+    <text x="439" y="350" class="tick">10k</text>
+
+    <text x="235" y="375" class="label">IOPS</text>
+    <text x="14" y="190" class="label" transform="rotate(-90 14 190)">Latency (us)</text>
+
+    <polyline class="line-a" points="102.6,214 135.5,156 167.8,156 200.3,98 235.8,156 269.4,98 303.5,156 337.1,40 369.5,40 395.7,98"/>
+    <circle cx="395.7" cy="98" r="5.5" class="point-a"/>
+    <circle cx="369.5" cy="40" r="5.5" class="point-a"/>
+    <circle cx="337.1" cy="40" r="5.5" class="point-a"/>
+    <circle cx="303.5" cy="156" r="5.5" class="point-a"/>
+    <circle cx="269.4" cy="98" r="5.5" class="point-a"/>
+    <circle cx="235.8" cy="156" r="5.5" class="point-a"/>
+    <circle cx="200.3" cy="98" r="5.5" class="point-a"/>
+    <circle cx="167.8" cy="156" r="5.5" class="point-a"/>
+    <circle cx="135.5" cy="156" r="5.5" class="point-a"/>
+    <circle cx="102.6" cy="214" r="5.5" class="point-a"/>
+
+    <text x="400" y="96" class="note">100</text>
+    <text x="372" y="33" class="note">80</text>
+    <text x="305" y="149" class="note">60</text>
+    <text x="202" y="91" class="note">40</text>
+    <text x="105" y="207" class="note">10</text>
+  </g>
+
+  <g transform="translate(630,100)">
+    <rect x="0" y="0" width="500" height="380" rx="18" fill="#fffdf8" stroke="#e2ddcf"/>
+    <text x="22" y="30" class="label">IOPS per Thread vs Latency</text>
+
+    <line x1="70" y1="330" x2="460" y2="330" class="axis"/>
+    <line x1="70" y1="40" x2="70" y2="330" class="axis"/>
+
+    <line x1="70" y1="330" x2="460" y2="330" class="grid"/>
+    <line x1="70" y1="272" x2="460" y2="272" class="grid"/>
+    <line x1="70" y1="214" x2="460" y2="214" class="grid"/>
+    <line x1="70" y1="156" x2="460" y2="156" class="grid"/>
+    <line x1="70" y1="98" x2="460" y2="98" class="grid"/>
+    <line x1="70" y1="40" x2="460" y2="40" class="grid"/>
+
+    <line x1="70" y1="330" x2="70" y2="40" class="grid"/>
+    <line x1="148" y1="330" x2="148" y2="40" class="grid"/>
+    <line x1="226" y1="330" x2="226" y2="40" class="grid"/>
+    <line x1="304" y1="330" x2="304" y2="40" class="grid"/>
+    <line x1="382" y1="330" x2="382" y2="40" class="grid"/>
+    <line x1="460" y1="330" x2="460" y2="40" class="grid"/>
+
+    <text x="58" y="334" class="tick">28</text>
+    <text x="58" y="276" class="tick">30</text>
+    <text x="58" y="218" class="tick">32</text>
+    <text x="58" y="160" class="tick">34</text>
+    <text x="58" y="102" class="tick">36</text>
+    <text x="58" y="44" class="tick">38</text>
+
+    <text x="53" y="350" class="tick">83.0</text>
+    <text x="128" y="350" class="tick">83.5</text>
+    <text x="209" y="350" class="tick">84.0</text>
+    <text x="287" y="350" class="tick">84.5</text>
+    <text x="365" y="350" class="tick">85.0</text>
+    <text x="443" y="350" class="tick">85.5</text>
+
+    <text x="200" y="375" class="label">IOPS per Thread</text>
+    <text x="14" y="190" class="label" transform="rotate(-90 14 190)">Latency (us)</text>
+
+    <polyline class="line-b" points="148,156 150.3,156 184.8,40 162.1,98 348.7,156 216.4,40 184.8,98 184.8,98 298.5,98 148,214"/>
+    <circle cx="148" cy="214" r="5.5" class="point-b"/>
+    <circle cx="298.5" cy="98" r="5.5" class="point-b"/>
+    <circle cx="184.8" cy="98" r="5.5" class="point-b"/>
+    <circle cx="184.8" cy="98" r="5.5" class="point-b"/>
+    <circle cx="216.4" cy="40" r="5.5" class="point-b"/>
+    <circle cx="348.7" cy="156" r="5.5" class="point-b"/>
+    <circle cx="162.1" cy="98" r="5.5" class="point-b"/>
+    <circle cx="184.8" cy="40" r="5.5" class="point-b"/>
+    <circle cx="150.3" cy="156" r="5.5" class="point-b"/>
+    <circle cx="148" cy="156" r="5.5" class="point-b"/>
+
+    <text x="221" y="33" class="note">50</text>
+    <text x="302" y="91" class="note">20</text>
+    <text x="145" y="207" class="note">10</text>
+  </g>
+
+  <text x="50" y="525" class="note">Source file: sweep_100_10_summary.csv</text>
+</svg>

@@ -1,0 +1,36 @@
+Theory
+We have a simple model of a distributed system:
+- latency increases as the number of servers in a distributed database increases
+	As the number of concurrent threads running operation increases beyond the physical cores, 
+	the operation will get pre-empted more often and latency will increase. 
+
+- iops and latency are directly corelated
+	As the arrival rate of new operations increases, there will be more and more concurrent
+	operations and they will pre-empt each other, increasing the latency. 
+
+- there is relatively little data path contention in a well behaved large multi-tenant system
+
+Program description
+- Write in rust
+- Use prometheus for telemetry
+
+function operation(loopcount)
+	int memoryline = array[1..100000] of int
+	for i = 1..loopcount
+		write to a random element of memoryline
+	return latency
+
+function emit-metric()
+	every second
+		aggregate iops from all threads
+		emit threadcount, thinktime, loopcount, iops, latency
+	
+main()
+for threadcount = 100..1 in steps of 10
+	for thinktime = 0..100 ms in steps of 10
+		// On each thread
+		for loopcount = 1..100 in steps of 10
+			for opcount = 1 .. 1000
+				iops++
+				latency += operation(loopcount)
+			sleep (10 seconds)
