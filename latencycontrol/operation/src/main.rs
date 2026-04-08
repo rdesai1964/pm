@@ -1,44 +1,17 @@
 use std::error::Error;
-use std::net::SocketAddr;
 use std::num::ParseIntError;
 use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU64, Ordering};
 use std::sync::Arc;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use prometheus::{register_int_gauge, IntGauge};
 use rand::rngs::SmallRng;
 use rand::{Rng, SeedableRng};
 
 const MEMORY_LINE_LEN: usize = 100_000;
-const METRICS_ADDR: &str = "127.0.0.1:9898";
+const LOOP_COUNT: usize = 8_000;
 const OPS_PER_THREAD: u64 = 1_000;
 const STAGE_COOLDOWN: Duration = Duration::from_secs(10);
-
-#[derive(Clone)]
-struct RuntimeMetrics {
-    thread_count: IntGauge,
-    think_time_ms: IntGauge,
-    loop_count: IntGauge,
-    iops: IntGauge,
-    avg_latency_us: IntGauge,
-    total_ops: IntGauge,
-    total_latency_us: IntGauge,
-}
-
-impl RuntimeMetrics {
-    fn new() -> Result<Self, prometheus::Error> {
-        Ok(Self {
-            thread_count: register_int_gauge!("threadcount", "Active thread count for the current stage")?,
-            think_time_ms: register_int_gauge!("thinktime_ms", "Configured think time in milliseconds")?,
-            loop_count: register_int_gauge!("loopcount", "Configured loop count for the current stage")?,
-            iops: register_int_gauge!("iops", "Operations completed over the last one second interval")?,
-            avg_latency_us: register_int_gauge!("latency_us", "Average latency in microseconds over the last interval")?,
-            total_ops: register_int_gauge!("total_operations", "Total operations completed in the current stage")?,
-            total_latency_us: register_int_gauge!("total_latency_us", "Accumulated latency in microseconds in the current stage")?,
-        })
-    }
-}
 
 struct SharedState {
     stage_thread_count: AtomicI64,
@@ -127,16 +100,15 @@ fn thread_counts() -> impl Iterator<Item = usize> {
 }
 
 fn parse_config(args: &[String]) -> Result<Config, String> {
-    if args.len() < 3 || args.len() > 5 {
+    if args.len() < 2 || args.len() > 4 {
         return Err(format!(
-            "usage: {} <loopcount> <thinktime_ms> [threadcount] [ops_per_thread]",
+            "usage: {} <thinktime_ms> [threadcount] [ops_per_thread]",
             args.first().map_or("operation", String::as_str)
         ));
     }
 
-    let loop_count = parse_arg::<usize>(&args[1], "loopcount")?;
-    let think_time_ms = parse_arg::<u64>(&args[2], "thinktime_ms")?;
-    let thread_counts = if let Some(raw_thread_count) = args.get(3) {
+    let think_time_ms = parse_arg::<u64>(&args[1], "thinktime_ms")?;
+    let thread_counts = if let Some(raw_thread_count) = args.get(2) {
         let thread_count = parse_arg::<usize>(raw_thread_count, "threadcount")?;
         if thread_count == 0 {
             return Err("threadcount must be greater than 0".to_string());
@@ -145,7 +117,7 @@ fn parse_config(args: &[String]) -> Result<Config, String> {
     } else {
         thread_counts().collect()
     };
-    let ops_per_thread = if let Some(raw_ops_per_thread) = args.get(4) {
+    let ops_per_thread = if let Some(raw_ops_per_thread) = args.get(3) {
         let ops_per_thread = parse_arg::<u64>(raw_ops_per_thread, "ops_per_thread")?;
         if ops_per_thread == 0 {
             return Err("ops_per_thread must be greater than 0".to_string());
@@ -155,13 +127,9 @@ fn parse_config(args: &[String]) -> Result<Config, String> {
         OPS_PER_THREAD
     };
 
-    if loop_count == 0 {
-        return Err("loopcount must be greater than 0".to_string());
-    }
-
     Ok(Config {
         think_time_ms,
-        loop_count,
+        loop_count: LOOP_COUNT,
         ops_per_thread,
         thread_counts,
     })
@@ -175,10 +143,7 @@ where
         .map_err(|_| format!("invalid {}: {}", name, raw))
 }
 
-fn spawn_metrics_emitter(
-    shared: Arc<SharedState>,
-    metrics: RuntimeMetrics,
-) -> thread::JoinHandle<()> {
+fn spawn_metrics_emitter(shared: Arc<SharedState>) -> thread::JoinHandle<()> {
     thread::spawn(move || {
         let mut previous_ops = 0_u64;
         let mut previous_latency = 0_u64;
@@ -194,14 +159,6 @@ fn spawn_metrics_emitter(
 
             let snapshot =
                 interval_snapshot(total_ops, total_latency_us, previous_ops, previous_latency);
-
-            metrics.thread_count.set(thread_count);
-            metrics.think_time_ms.set(think_time_ms);
-            metrics.loop_count.set(loop_count);
-            metrics.iops.set(snapshot.interval_ops as i64);
-            metrics.avg_latency_us.set(snapshot.avg_latency_us);
-            metrics.total_ops.set(total_ops as i64);
-            metrics.total_latency_us.set(total_latency_us as i64);
 
             println!(
                 "threadcount={} thinktime_ms={} loopcount={} iops={} latency_us={}",
@@ -259,13 +216,8 @@ fn main() -> Result<(), Box<dyn Error>> {
     let args = std::env::args().collect::<Vec<_>>();
     let config = parse_config(&args).map_err(|message| std::io::Error::new(std::io::ErrorKind::InvalidInput, message))?;
 
-    let metrics_addr: SocketAddr = METRICS_ADDR.parse()?;
-    let exporter = prometheus_exporter::start(metrics_addr)?;
-    let _exporter = exporter;
-    let metrics = RuntimeMetrics::new()?;
-
     let shared = Arc::new(SharedState::new());
-    let emitter = spawn_metrics_emitter(Arc::clone(&shared), metrics);
+    let emitter = spawn_metrics_emitter(Arc::clone(&shared));
 
     for &thread_count in &config.thread_counts {
         run_stage(
@@ -348,7 +300,6 @@ mod tests {
     fn parse_config_accepts_loopcount_and_thinktime() {
         let args = vec![
             "operation".to_string(),
-            "31".to_string(),
             "100".to_string(),
         ];
 
@@ -357,7 +308,7 @@ mod tests {
         assert_eq!(
             config,
             Config {
-                loop_count: 31,
+                loop_count: LOOP_COUNT,
                 think_time_ms: 100,
                 ops_per_thread: OPS_PER_THREAD,
                 thread_counts: thread_counts().collect(),
@@ -371,27 +322,13 @@ mod tests {
 
         let err = parse_config(&args).unwrap_err();
 
-        assert!(err.contains("usage: operation <loopcount> <thinktime_ms> [threadcount] [ops_per_thread]"));
-    }
-
-    #[test]
-    fn parse_config_rejects_zero_loopcount() {
-        let args = vec![
-            "operation".to_string(),
-            "0".to_string(),
-            "100".to_string(),
-        ];
-
-        let err = parse_config(&args).unwrap_err();
-
-        assert_eq!(err, "loopcount must be greater than 0");
+        assert!(err.contains("usage: operation <thinktime_ms> [threadcount] [ops_per_thread]"));
     }
 
     #[test]
     fn parse_config_accepts_optional_threadcount_and_ops() {
         let args = vec![
             "operation".to_string(),
-            "1000".to_string(),
             "0".to_string(),
             "8".to_string(),
             "10000".to_string(),
@@ -402,7 +339,7 @@ mod tests {
         assert_eq!(
             config,
             Config {
-                loop_count: 1000,
+                loop_count: LOOP_COUNT,
                 think_time_ms: 0,
                 ops_per_thread: 10_000,
                 thread_counts: vec![8],
